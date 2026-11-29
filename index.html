@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMAIL STORE — Compramos seu Gmail</title>
+<style>
+  :root{
+    --bg:#03060f;
+    --bg2:#070d1c;
+    --primary:#00e5ff;
+    --primary-2:#18ffff;
+    --accent:#ff2e88;
+    --accent-2:#ff8a3d;
+    --success:#00ffa3;
+    --text:#e8f6ff;
+    --muted:#8aa0bd;
+    --card:rgba(10,20,40,.55);
+    --border:rgba(0,229,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    line-height:1.6;
+    min-height:100vh;
+  }
+
+  /* ===== Animated background ===== */
+  .bg-canvas{
+    position:fixed;inset:0;z-index:-3;
+    background:
+      radial-gradient(1200px 800px at 15% 10%, rgba(0,229,255,.18), transparent 60%),
+      radial-gradient(900px 700px at 85% 90%, rgba(255,46,136,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 50%, rgba(0,255,163,.08), transparent 70%),
+      linear-gradient(180deg,#03060f 0%,#050a18 60%,#03060f 100%);
+  }
+  #stars{position:fixed;inset:0;z-index:-2;pointer-events:none}
+  .grid-overlay{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(0,229,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,.06) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+    -webkit-mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+  }
+  .orb{
+    position:fixed;border-radius:50%;filter:blur(80px);z-index:-2;pointer-events:none;
+    opacity:.6;animation:float 14s ease-in-out infinite;
+  }
+  .orb.a{width:380px;height:380px;background:#00e5ff;top:-80px;left:-60px}
+  .orb.b{width:320px;height:320px;background:#ff2e88;bottom:-60px;right:-40px;animation-delay:-5s}
+  .orb.c{width:260px;height:260px;background:#00ffa3;top:40%;left:60%;animation-delay:-9s}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(40px,-30px) scale(1.12)}
+  }
+
+  /* ===== Navbar ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 6vw;
+    transition:background .4s, backdrop-filter .4s, border-color .4s;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    background:rgba(3,6,15,.72);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1px;font-size:20px}
+  .logo-mark{
+    width:38px;height:38px;border-radius:11px;
+    background:conic-gradient(from 120deg,#00e5ff,#ff2e88,#00ffa3,#00e5ff);
+    display:grid;place-items:center;color:#03060f;font-size:18px;font-weight:900;
+    box-shadow:0 0 22px rgba(0,229,255,.55);
+    animation:spinHue 8s linear infinite;
+  }
+  @keyframes spinHue{to{filter:hue-rotate(360deg)}}
+  .logo b{color:var(--primary);text-shadow:0 0 18px rgba(0,229,255,.6)}
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;transition:.3s;position:relative}
+  .nav-links a:hover{color:var(--text)}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--primary);transition:.3s;border-radius:2px}
+  .nav-links a:hover::after{width:100%}
+  .nav-cta{
+    padding:10px 22px;border-radius:30px;
+    background:linear-gradient(90deg,var(--primary),var(--primary-2));
+    color:#001018;font-weight:700;text-decoration:none;font-size:14px;
+    box-shadow:0 0 24px rgba(0,229,255,.45);
+    transition:transform .3s, box-shadow .3s;
+  }
+  .nav-cta:hover{transform:translateY(-2px);box-shadow:0 0 34px rgba(0,229,255,.75)}
+  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:0}
+  .burger span{width:26px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
+
+  /* ===== Hero ===== */
+  header.hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:120px 6vw 80px;position:relative;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:8px 18px;border-radius:40px;
+    background:rgba(0,229,255,.08);border:1px solid var(--border);
+    font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--primary);
+    margin-bottom:30px;animation:fadeUp .8s both;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 12px var(--success);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .hero h1{
+    font-size:clamp(34px,6vw,76px);font-weight:800;line-height:1.08;
+    max-width:1000px;margin:0 auto 8px;letter-spacing:-1px;
+    animation:fadeUp 1s .1s both;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(90deg,var(--primary),var(--accent),var(--success));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    background-size:200% auto;animation:shine 6s linear infinite;
+  }
+  @keyframes shine{to{background-position:200% center}}
+  .hero .sub{
+    font-size:clamp(17px,2.4vw,22px);color:var(--muted);max-width:640px;margin:14px auto 0;font-weight:400;
+    animation:fadeUp 1s .2s both;
+  }
+  .hero .sub b{color:var(--text)}
+
+  .evolution{
+    margin-top:22px;font-size:clamp(15px,2vw,18px);color:var(--muted);
+    animation:fadeUp 1s .3s both;
+  }
+  .evolution .from{
+    text-decoration:line-through;opacity:.55;color:#5f7a99;
+  }
+  .evolution .to{
+    color:var(--primary);font-weight:700;text-shadow:0 0 20px rgba(0,229,255,.5);
+  }
+
+  .cta-wrap{margin-top:42px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;animation:fadeUp 1s .4s both}
+  .btn-main{
+    position:relative;display:inline-flex;align-items:center;gap:12px;
+    padding:18px 42px;border-radius:50px;border:0;cursor:pointer;
+    font-size:18px;font-weight:700;color:#001018;
+    background:linear-gradient(90deg,var(--primary),var(--success));
+    box-shadow:0 0 40px rgba(0,229,255,.55), 0 14px 40px rgba(0,255,163,.25);
+    text-decoration:none;transition:transform .3s, box-shadow .3s;overflow:hidden;
+  }
+  .btn-main::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+    transform:translateX(-100%);transition:transform .6s;
+  }
+  .btn-main:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 60px rgba(0,229,255,.8), 0 18px 50px rgba(0,255,163,.4)}
+  .btn-main:hover::before{transform:translateX(100%)}
+  .btn-main svg{width:22px;height:22px}
+  .btn-ghost{
+    padding:18px 32px;border-radius:50px;text-decoration:none;font-weight:600;font-size:16px;
+    color:var(--text);border:1px solid var(--border);background:rgba(0,229,255,.05);
+    transition:.3s;
+  }
+  .btn-ghost:hover{background:rgba(0,229,255,.14);border-color:var(--primary)}
+
+  .stats{
+    margin-top:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:920px;width:100%;
+    animation:fadeUp 1s .55s both;
+  }
+  .stat{
+    padding:22px 14px;border-radius:18px;background:var(--card);border:1px solid var(--border);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .stat .num{font-size:clamp(24px,3vw,34px);font-weight:800;color:var(--primary);text-shadow:0 0 20px rgba(0,229,255,.45)}
+  .stat .lbl{font-size:13px;color:var(--muted);margin-top:4px}
+
+  .scroll-hint{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+    color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+    display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.8;
+  }
+  .scroll-hint .mouse{
+    width:24px;height:38px;border:2px solid var(--muted);border-radius:14px;position:relative;
+  }
+  .scroll-hint .mouse::after{
+    content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:4px;height:7px;border-radius:3px;background:var(--primary);animation:scroll 1.6s infinite;
+  }
+  @keyframes scroll{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,14px)}}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ===== Section base ===== */
+  section{padding:110px 6vw;position:relative}
+  .eyebrow{
+    display:inline-block;font-size:13px;letter-spacing:3px;text-transform:uppercase;
+    color:var(--primary);margin-bottom:14px;font-weight:600;
+  }
+  .section-title{
+    font-size:clamp(28px,4.5vw,52px);font-weight:800;letter-spacing:-.5px;line-height:1.15;max-width:780px;
+  }
+  .section-title .grad{
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .section-desc{color:var(--muted);font-size:18px;max-width:680px;margin-top:16px}
+
+  /* ===== Steps ===== */
+  .steps-head{text-align:center;margin-bottom:60px}
+  .steps-head .section-title{margin:0 auto}
+  .steps-head .section-desc{margin-left:auto;margin-right:auto}
+  .steps{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1240px;margin:0 auto;
+  }
+  .step{
+    position:relative;padding:34px 26px;border-radius:22px;
+    background:var(--card);border:1px solid var(--border);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:transform .4s, border-color .4s, box-shadow .4s;
+    overflow:hidden;
+  }
+  .step::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    transform:scaleX(0);transform-origin:left;transition:transform .5s;
+  }
+  .step:hover{transform:translateY(-10px);border-color:var(--primary);box-shadow:0 20px 50px rgba(0,229,255,.18)}
+  .step:hover::before{transform:scaleX(1)}
+  .step .n{
+    width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
+    font-size:24px;font-weight:800;color:#001018;margin-bottom:20px;
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
+    box-shadow:0 0 24px rgba(0,229,255,.4);
+  }
+  .step:nth-child(2) .n{background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 24px rgba(255,46,136,.4)}
+  .step:nth-child(3) .n{background:linear-gradient(135deg,var(--success),#00e5ff);box-shadow:0 0 24px rgba(0,255,163,.4)}
+  .step:nth-child(4) .n{background:linear-gradient(135deg,#a463ff,var(--accent));box-shadow:0 0 24px rgba(164,99,255,.4)}
+  .step h3{font-size:21px;margin-bottom:12px;font-weight:700}
+  .step p{color:var(--muted);font-size:15px;line-height:1.7}
+  .step .conn{
+    position:absolute;right:-24px;top:60px;width:48px;height:2px;
+    background:linear-gradient(90deg,var(--primary),transparent);
+    z-index:2;opacity:.6;
+  }
+  @media(max-width:980px){
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .step .conn{display:none}
+  }
+  @media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+  /* ===== Rent banner ===== */
+  .rent{
+    max-width:1240px;margin:0 auto;padding:50px;border-radius:28px;
+    background:
+      radial-gradient(600px 300px at 10% 0%, rgba(0,255,163,.18), transparent 60%),
+      radial-gradient(500px 300px at 90% 100%, rgba(255,46,136,.18), transparent 60%),
+      linear-gradient(135deg, rgba(0,229,255,.08), rgba(255,46,136,.06));
+    border:1px solid var(--border);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;
+    position:relative;overflow:hidden;
+  }
+  .rent::after{
+    content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;
+    background:linear-gradient(120deg,var(--primary),transparent 30%,var(--accent),transparent 70%,var(--success));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;pointer-events:none;
+  }
+  .rent h3{font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.2;margin-bottom:16px}
+  .rent h3 .grad{background:linear-gradient(90deg,var(--success),var(--primary));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .rent p{color:var(--muted);font-size:17px}
+  .rent .visual{
+    display:grid;place-items:center;font-size:120px;
+    background:linear-gradient(135deg,var(--success),var(--primary));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 30px rgba(0,255,163,.4));
+    animation:floatY 5s ease-in-out infinite;
+  }
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  @media(max-width:860px){.rent{grid-template-columns:1fr;text-align:center;padding:34px}.rent .visual{font-size:84px}}
+
+  /* ===== Trust ===== */
+  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1100px;margin:0 auto}
+  .trust .t{
+    padding:26px;border-radius:18px;background:var(--card);border:1px solid var(--border);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center;
+  }
+  .trust .t .ic{font-size:34px;margin-bottom:12px}
+  .trust .t h4{font-size:17px;margin-bottom:6px}
+  .trust .t p{color:var(--muted);font-size:14px}
+  @media(max-width:760px){.trust{grid-template-columns:1fr}}
+
+  /* ===== Final CTA ===== */
+  .final{text-align:center}
+  .final .box{
+    max-width:760px;margin:0 auto;padding:60px 40px;border-radius:28px;
+    background:var(--card);border:1px solid var(--border);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  }
+  .final h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin-bottom:14px}
+  .final p{color:var(--muted);font-size:18px;margin-bottom:30px}
+
+  /* ===== Footer ===== */
+  footer{padding:50px 6vw 30px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:14px}
+  footer .flogo{font-weight:800;color:var(--text);margin-bottom:8px;font-size:18px}
+  footer .flogo b{color:var(--primary)}
+  footer a{color:var(--muted);margin:0 12px;text-decoration:none}
+  footer a:hover{color:var(--primary)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s, transform .8s}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  /* ===== Responsive ===== */
+  @media(max-width:880px){
+    .nav-links{display:none}
+    .burger{display:flex}
+    .nav-links.open{
+      display:flex;position:absolute;top:72px;left:0;right:0;flex-direction:column;
+      background:rgba(3,6,15,.96);backdrop-filter:blur(18px);
+      padding:26px;gap:20px;border-bottom:1px solid var(--border);
+    }
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:480px){
+    .stats{grid-template-columns:1fr}
+    nav{padding:14px 5vw}
+  }
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<canvas id="stars"></canvas>
+<div class="grid-overlay"></div>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div class="orb c"></div>
+
+<nav id="nav">
+  <div class="logo"><span class="logo-mark">G</span> GMAIL <b>STORE</b></div>
+  <div class="nav-links" id="navlinks">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#aluguel">Aluguel contínuo</a>
+    <a href="#confianca">Segurança</a>
+    <a href="avaliacao.html" class="nav-cta">Avaliar meu Gmail</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="badge"><span class="dot"></span> Plataforma oficial · Pagamento via PIX</div>
+  <h1>Compramos seu Gmail.<br><span class="grad">Agora a Safra cresceu</span> e virou a GMAIL STORE.</h1>
+  <p class="sub">Transformamos sua conta inativa em <b>valor imediato</b> e em uma <b>renda contínua</b>, com segurança total e pagamento na hora.</p>
+  <div class="evolution"><span class="from">Safra</span> &nbsp;➜&nbsp; <span class="to">GMAIL STORE</span></div>
+
+  <div class="cta-wrap" id="avaliar">
+    <a href="avaliacao.html" class="btn-main">
+      Avaliar meu Gmail
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <a href="#como-funciona" class="btn-ghost">Ver como funciona</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" data-count="12000">0</div><div class="lbl">Contas avaliadas</div></div>
+    <div class="stat"><div class="num" data-count="98" data-suffix="%">0</div><div class="lbl">Aprovação PIX</div></div>
+    <div class="stat"><div class="num" data-count="5" data-suffix=" min">0</div><div class="lbl">Tempo de resposta</div></div>
+    <div class="stat"><div class="num" data-count="24" data-suffix="h">0</div><div class="lbl">Suporte disponível</div></div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="mouse"></div>
+    Role para descobrir
+  </div>
+</header>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <div class="steps-head reveal">
+    <span class="eyebrow">Processo transparente</span>
+    <h2 class="section-title">Como <span class="grad">funciona</span></h2>
+    <p class="section-desc">Quatro etapas simples, seguras e rápidas — da avaliação ao recebimento do PIX e além.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step reveal">
+      <div class="n">1</div>
+      <h3>Avaliação do Gmail</h3>
+      <p>Analisamos a sua conta verificando a antiguidade, o histórico de uso e a conformidade com os padrões e diretrizes da Google. Uma avaliação justa e sem compromisso.</p>
+      <div class="conn"></div>
+    </div>
+    <div class="step reveal">
+      <div class="n">2</div>
+      <h3>Recebimento e acesso</h3>
+      <p>Após a aprovação, recebemos as informações de acesso em ambiente seguro e realizamos a transferência da conta com protocolo verificado, garantindo integridade total.</p>
+      <div class="conn"></div>
+    </div>
+    <div class="step reveal">
+      <div class="n">3</div>
+      <h3>Pagamento via PIX</h3>
+      <p>Você recebe o pagamento imediatamente após a confirmação da transferência. Direto na sua chave PIX, sem burocracia e sem espera.</p>
+      <div class="conn"></div>
+    </div>
+    <div class="step reveal">
+      <div class="n">4</div>
+      <h3>Renda contínua opcional</h3>
+      <p>Se a conta mantiver boa qualidade, você continua recebendo um aluguel recorrente pelo uso por anunciantes parceiros, conforme as regras e termos da GMAIL STORE.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ALUGUEL -->
+<section id="aluguel">
+  <div class="rent reveal">
+    <div>
+      <span class="eyebrow">Ganhando mais de uma vez</span>
+      <h3>Além da primeira venda, você <span class="grad">continua recebendo</span> se a conta for boa?</h3>
+      <p>Sim, exatamente. A GMAIL STORE faz a intermediação entre você e os anunciantes parceiros, garantindo que o uso da conta seja seguro, transparente e dentro das regras. Você ganha uma primeira vez na venda — e pode continuar ganhando com o aluguel recorrente, sem se preocupar com nada.</p>
+    </div>
+    <div class="visual">∞</div>
+  </div>
+</section>
+
+<!-- CONFIANÇA -->
+<section id="confianca">
+  <div class="steps-head reveal">
+    <span class="eyebrow">Por que confiar</span>
+    <h2 class="section-title">Segurança em <span class="grad">primeiro lugar</span></h2>
+    <p class="section-desc">Cuidamos de cada etapa para que a intermediação seja segura, rápida e transparente — para você e para os nossos anunciantes.</p>
+  </div>
+  <div class="trust">
+    <div class="t reveal">
+      <div class="ic">🔒</div>
+      <h4>Ambiente protegido</h4>
+      <p>Acesso e transferência realizados com protocolos verificados e criptografia de ponta a ponta.</p>
+    </div>
+    <div class="t reveal">
+      <div class="ic">⚡</div>
+      <h4>Pagamento na hora</h4>
+      <p>O PIX é liberado assim que a transferência da conta é confirmada — sem espera e sem burocracia.</p>
+    </div>
+    <div class="t reveal">
+      <div class="ic">🤝</div>
+      <h4>Intermediação confiável</h4>
+      <p>Gerenciamos a relação com os anunciantes dentro de regras claras, protegendo você de qualquer dor de cabeça.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final" id="final">
+  <div class="box reveal">
+    <span class="eyebrow">Pronto para começar?</span>
+    <h2>Avalie seu Gmail agora mesmo</h2>
+    <p>Descubra em minutos quanto sua conta vale e comece a receber ainda hoje.</p>
+    <a href="avaliacao.html" class="btn-main">
+      Avaliar meu Gmail
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="flogo">GMAIL <b>STORE</b></div>
+  <div>© 2026 GMAIL STORE · Compramos seu Gmail com segurança e pagamento via PIX.</div>
+  <div style="margin-top:14px">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#aluguel">Aluguel contínuo</a>
+    <a href="#confianca">Segurança</a>
+  </div>
+</footer>
+
+<script>
+/* Navbar scroll state + mobile menu */
+const nav=document.getElementById('nav');
+const burger=document.getElementById('burger');
+const navlinks=document.getElementById('navlinks');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30));
+burger.addEventListener('click',()=>navlinks.classList.toggle('open'));
+navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navlinks.classList.remove('open')));
+
+/* Reveal on scroll */
+const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* Animated counters */
+function animateCount(el){
+  const target=+el.dataset.count; const suf=el.dataset.suffix||'';
+  const dur=1600; const start=performance.now();
+  function tick(now){
+    const p=Math.min((now-start)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    const val=Math.floor(ease*target);
+    el.textContent=val.toLocaleString('pt-BR')+suf;
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const statObs=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){animateCount(e.target);statObs.unobserve(e.target);}}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>statObs.observe(el));
+
+/* Starfield */
+const canvas=document.getElementById('stars');
+const ctx=canvas.getContext('2d');
+let stars=[],w,h;
+function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;stars=Array.from({length:Math.min(140,Math.floor(w*h/9000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+0.3,s:Math.random()*0.5+0.15,t:Math.random()*Math.PI*2}));}
+resize();addEventListener('resize',resize);
+function loop(){
+  ctx.clearRect(0,0,w,h);
+  for(const s of stars){
+    s.t+=0.02;
+    const a=0.4+Math.sin(s.t)*0.4;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,229,255,'+a.toFixed(2)+')';
+    ctx.shadowColor='rgba(0,229,255,.8)';
+    ctx.shadowBlur=6;
+    ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

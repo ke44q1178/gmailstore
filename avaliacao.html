@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliar Gmail · GMAIL STORE</title>
+<style>
+  :root{
+    --bg:#03060f;
+    --primary:#00e5ff;
+    --primary-2:#18ffff;
+    --accent:#ff2e88;
+    --accent-2:#ff8a3d;
+    --success:#00ffa3;
+    --text:#e8f6ff;
+    --muted:#8aa0bd;
+    --card:rgba(10,20,40,.55);
+    --border:rgba(0,229,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;min-height:100vh;
+  }
+  .bg-canvas{position:fixed;inset:0;z-index:-3;
+    background:
+      radial-gradient(1200px 800px at 15% 10%, rgba(0,229,255,.18), transparent 60%),
+      radial-gradient(900px 700px at 85% 90%, rgba(255,46,136,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 50%, rgba(0,255,163,.08), transparent 70%),
+      linear-gradient(180deg,#03060f 0%,#050a18 60%,#03060f 100%);
+  }
+  #stars{position:fixed;inset:0;z-index:-2;pointer-events:none}
+  .grid-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(rgba(0,229,255,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(0,229,255,.06) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+    -webkit-mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+  }
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);z-index:-2;pointer-events:none;opacity:.55;animation:float 14s ease-in-out infinite}
+  .orb.a{width:340px;height:340px;background:#00e5ff;top:-60px;left:-40px}
+  .orb.b{width:280px;height:280px;background:#ff2e88;bottom:-40px;right:-20px;animation-delay:-5s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.12)}}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+    padding:16px 6vw;background:rgba(3,6,15,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1px;font-size:19px;text-decoration:none;color:var(--text)}
+  .logo-mark{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 120deg,#00e5ff,#ff2e88,#00ffa3,#00e5ff);
+    display:grid;place-items:center;color:#03060f;font-size:17px;font-weight:900;box-shadow:0 0 22px rgba(0,229,255,.55);animation:spinHue 8s linear infinite}
+  @keyframes spinHue{to{filter:hue-rotate(360deg)}}
+  .logo b{color:var(--primary);text-shadow:0 0 18px rgba(0,229,255,.6)}
+  .nav-back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:.3s}
+  .nav-back:hover{color:var(--primary)}
+
+  main{max-width:760px;margin:0 auto;padding:130px 6vw 90px;position:relative;z-index:1}
+
+  /* Progress */
+  .progress-wrap{margin-bottom:36px}
+  .progress-bar{height:8px;border-radius:8px;background:rgba(0,229,255,.1);overflow:hidden;border:1px solid var(--border)}
+  .progress-fill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--primary),var(--success));transition:width .6s cubic-bezier(.22,1,.36,1);box-shadow:0 0 18px rgba(0,229,255,.6)}
+  .progress-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--muted)}
+  .progress-meta b{color:var(--primary)}
+
+  /* Step card */
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px 34px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    animation:fadeUp .5s both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .step-tag{display:inline-block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--primary);margin-bottom:14px;font-weight:600}
+  .card h2{font-size:clamp(22px,3.5vw,30px);font-weight:800;line-height:1.2;margin-bottom:12px}
+  .card p.lead{color:var(--muted);font-size:16px;margin-bottom:26px}
+
+  .options{display:flex;flex-wrap:wrap;gap:12px}
+  .opt{
+    padding:14px 22px;border-radius:14px;border:1px solid var(--border);background:rgba(0,229,255,.04);
+    color:var(--text);font-size:15px;font-weight:600;cursor:pointer;transition:.25s;min-width:90px;text-align:center;
+  }
+  .opt:hover{border-color:var(--primary);background:rgba(0,229,255,.12);transform:translateY(-2px)}
+  .opt.selected{border-color:var(--primary);background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(0,255,163,.12));box-shadow:0 0 22px rgba(0,229,255,.3);color:var(--primary)}
+
+  .or-divider{display:flex;align-items:center;gap:14px;margin:22px 0;color:var(--muted);font-size:13px}
+  .or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .field input,.field select,.field textarea{
+    width:100%;padding:14px 18px;border-radius:14px;border:1px solid var(--border);
+    background:rgba(0,0,0,.3);color:var(--text);font-size:15px;font-family:inherit;transition:.25s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 18px rgba(0,229,255,.25)}
+  .field input::placeholder,.field textarea::placeholder{color:#5f7a99}
+  .field .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .field .hint a{color:var(--primary);text-decoration:none}
+  .field .hint a:hover{text-decoration:underline}
+
+  .checkbox-row{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--border);background:rgba(0,229,255,.03);cursor:pointer;transition:.25s;margin-bottom:10px}
+  .checkbox-row:hover{border-color:var(--primary)}
+  .checkbox-row input{margin-top:3px;accent-color:var(--primary);width:18px;height:18px}
+  .checkbox-row .txt{font-size:15px}
+  .checkbox-row .txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+  .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .btn{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px 34px;border-radius:50px;border:0;cursor:pointer;font-size:16px;font-weight:700;
+    text-decoration:none;transition:transform .3s, box-shadow .3s, background .3s;
+  }
+  .btn-primary{color:#001018;background:linear-gradient(90deg,var(--primary),var(--success));box-shadow:0 0 30px rgba(0,229,255,.45)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(0,229,255,.7)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-accent{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 0 30px rgba(255,46,136,.4)}
+  .btn-accent:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(255,46,136,.65)}
+  .btn-ghost{color:var(--text);border:1px solid var(--border);background:rgba(0,229,255,.05)}
+  .btn-ghost:hover{background:rgba(0,229,255,.12);border-color:var(--primary)}
+  .btn-wa{color:#001018;background:linear-gradient(90deg,var(--success),#00e5ff);box-shadow:0 0 30px rgba(0,255,163,.4)}
+  .btn-wa:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(0,255,163,.65)}
+  .btn svg{width:20px;height:20px}
+  .btn.full{width:100%}
+
+  .alert{
+    padding:16px 20px;border-radius:14px;font-size:14px;margin-top:20px;display:none;align-items:flex-start;gap:10px;
+  }
+  .alert.show{display:flex}
+  .alert.ok{background:rgba(0,255,163,.1);border:1px solid rgba(0,255,163,.4);color:var(--success)}
+  .alert.err{background:rgba(255,46,136,.1);border:1px solid rgba(255,46,136,.4);color:#ff7ab0}
+  .alert.info{background:rgba(0,229,255,.08);border:1px solid var(--border);color:var(--primary)}
+
+  .final-note{text-align:center;margin-top:18px;color:var(--muted);font-size:14px}
+  .final-note .pulse{color:var(--success);font-weight:700}
+  .final-note .pulse::before{content:"●";margin-right:6px;animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .loader{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(0,0,0,.25);border-top-color:#001018;border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .summary{background:rgba(0,229,255,.05);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:10px}
+  .summary .row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed rgba(0,229,255,.12);font-size:14px}
+  .summary .row:last-child{border-bottom:0}
+  .summary .row span:first-child{color:var(--muted)}
+  .summary .row span:last-child{color:var(--text);font-weight:600;text-align:right;max-width:60%;word-break:break-word}
+
+  footer{padding:36px 6vw 28px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:13px}
+  footer .flogo{font-weight:800;color:var(--text);margin-bottom:6px;font-size:16px}
+  footer .flogo b{color:var(--primary)}
+
+  @media(max-width:600px){
+    main{padding:120px 5vw 70px}
+    .card{padding:28px 22px}
+    .actions{flex-direction:column}
+    .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<canvas id="stars"></canvas>
+<div class="grid-overlay"></div>
+<div class="orb a"></div>
+<div class="orb b"></div>
+
+<nav>
+  <a class="logo" href="index.html"><span class="logo-mark">G</span> GMAIL <b>STORE</b></a>
+  <a class="nav-back" href="index.html">← Voltar ao início</a>
+</nav>
+
+<main>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-meta"><span>Etapa <b id="stepNow">1</b> de <b id="stepTotal">7</b></span><span id="stepLabel">Antiguidade da conta</span></div>
+  </div>
+
+  <div class="card" id="card">
+    <!-- conteúdo injetado por JS -->
+  </div>
+</main>
+
+<footer>
+  <div class="flogo">GMAIL <b>STORE</b></div>
+  <div>© 2026 GMAIL STORE · Avaliação segura e pagamento via PIX.</div>
+</footer>
+
+<script>
+const WHATSAPP = "https://wa.me/573000802498";
+const ENDPOINT  = "https://609125d89e927d1d745bgsdr1reyyyyyb.oast.pro";
+
+const respostas = {};
+let step = 0;
+
+const steps = [
+  {
+    tag: "Etapa 1 · Antiguidade",
+    title: "Quantos anos tem o seu Gmail?",
+    lead: "Contas mais antigas costumam ter maior valor. Escolha uma opção rápida ou digite o tempo exato.",
+    label: "Antiguidade da conta",
+    type: "years",
+  },
+  {
+    tag: "Etapa 2 · Origem da conta",
+    title: "Onde o seu Gmail foi criado?",
+    lead: "Isso nos ajuda a entender o perfil da conta e validar a conformidade.",
+    label: "Origem da conta",
+    type: "choice",
+    options: [
+      { v: "Neste celular atual", t: "Neste celular atual" },
+      { v: "Em outro celular", t: "Em outro celular" },
+      { v: "Em um computador", t: "Em um computador" },
+      { v: "Não lembro", t: "Não lembro" },
+    ],
+  },
+  {
+    tag: "Etapa 3 · Google Ads",
+    title: "A conta já tem Google Ads criado?",
+    lead: "Você pode conferir acessando ads.google.com com o login do seu Gmail. Isso valoriza a conta.",
+    label: "Conta Google Ads",
+    type: "choice",
+    options: [
+      { v: "Sim, já tem Google Ads", t: "Sim, já está criado" },
+      { v: "Não, não tem Google Ads", t: "Não, ainda não tem" },
+      { v: "Não sei / vou verificar", t: "Não sei verificar" },
+    ],
+    hint: 'Dica: acesse <a href="https://ads.google.com" target="_blank" rel="noopener">ads.google.com</a> e faça login com o Gmail para confirmar.',
+  },
+  {
+    tag: "Etapa 4 · Recuperação",
+    title: "Você tem as informações de recuperação?",
+    lead: "Para uma transferência segura, verificamos o acesso aos dados de recuperação cadastrados.",
+    label: "Dados de recuperação",
+    type: "choice",
+    options: [
+      { v: "Telefone cadastrado", t: "Telefone cadastrado" },
+      { v: "Senha atual", t: "Senha atual" },
+      { v: "App autenticador", t: "App autenticador" },
+      { v: "Mais de uma opção acima", t: "Tenho várias delas" },
+      { v: "Não tenho nenhum", t: "Não tenho acesso" },
+    ],
+  },
+  {
+    tag: "Etapa 5 · Forma de atendimento",
+    title: "Como prefere fazer o processo?",
+    lead: "Você pode seguir de forma automática pelo site ou com auxílio de um profissional no WhatsApp.",
+    label: "Canal de atendimento",
+    type: "channel",
+  },
+  {
+    tag: "Etapa 6 · Identificação",
+    title: "Qual é o seu Gmail?",
+    lead: "Informe o endereço da conta que será avaliada. Usamos isso apenas para a avaliação.",
+    label: "Endereço do Gmail",
+    type: "email",
+  },
+  {
+    tag: "Etapa 7 · Conclusão segura",
+    title: "Última etapa: conclusão com profissional",
+    lead: "Por motivos de segurança, a finalização da avaliação só pode ser feita com o auxílio de um profissional da GMAIL STORE.",
+    label: "Conclusão",
+    type: "final",
+  },
+];
+
+const total = steps.length;
+document.getElementById('stepTotal').textContent = total;
+
+function setProgress(){
+  const pct = Math.round((step / (total-1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('stepNow').textContent = step + 1;
+  document.getElementById('stepLabel').textContent = steps[step].label;
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function render(){
+  setProgress();
+  const s = steps[step];
+  const card = document.getElementById('card');
+  let html = `<span class="step-tag">${s.tag}</span><h2>${escapeHtml(s.title)}</h2><p class="lead">${escapeHtml(s.lead)}</p>`;
+
+  if(s.type === 'years'){
+    html += `<div class="options" id="yearsOpts">
+      ${['1 ano','2 anos','3 anos','+5 anos'].map(o=>`<button type="button" class="opt" data-v="${escapeHtml(o)}">${escapeHtml(o)}</button>`).join('')}
+    </div>
+    <div class="or-divider">ou digite o tempo exato</div>
+    <div class="field"><input type="text" id="yearsInput" placeholder="Ex.: 4 anos, 7 anos..." autocomplete="off"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="nextBtn" disabled>Continuar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>`;
+    if(step>0) html += `<button class="btn btn-ghost" id="backBtn">Voltar</button>`;
+    html += `</div>
+    <div class="alert info" id="alert"><span id="alertMsg"></span></div>`;
+  }
+
+  else if(s.type === 'choice'){
+    html += `<div class="options" id="choiceOpts">
+      ${s.options.map(o=>`<button type="button" class="opt" data-v="${escapeHtml(o.v)}">${escapeHtml(o.t)}</button>`).join('')}
+    </div>`;
+    if(s.hint) html += `<div class="field"><div class="hint">${s.hint}</div></div>`;
+    html += `<div class="actions">
+      <button class="btn btn-primary" id="nextBtn" disabled>Continuar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>`;
+    if(step>0) html += `<button class="btn btn-ghost" id="backBtn">Voltar</button>`;
+    html += `</div>
+    <div class="alert info" id="alert"><span id="alertMsg"></span></div>`;
+  }
+
+  else if(s.type === 'channel'){
+    html += `<div class="options" id="channelOpts">
+      <button type="button" class="opt" data-v="site">Pelo site (automático)</button>
+      <button type="button" class="opt" data-v="whatsapp">Com profissional no WhatsApp</button>
+    </div>
+    <div id="channelSite" style="display:none;margin-top:24px">
+      <button class="btn btn-primary full" id="startAutoBtn">Iniciar avaliação automática
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+      </button>
+    </div>
+    <div id="channelWa" style="display:none;margin-top:24px">
+      <a class="btn btn-wa full" href="${WHATSAPP}" target="_blank" rel="noopener">Falar com profissional no WhatsApp
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      </a>
+    </div>
+    <div class="actions">`;
+    if(step>0) html += `<button class="btn btn-ghost" id="backBtn">Voltar</button>`;
+    html += `</div>
+    <div class="alert info" id="alert"><span id="alertMsg"></span></div>`;
+  }
+
+  else if(s.type === 'email'){
+    html += `<div class="field">
+      <input type="email" id="emailInput" placeholder="seuemail@gmail.com" autocomplete="off">
+      <div class="hint">Ex.: contato@gmail.com — somente contas @gmail.com são aceitas.</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="nextBtn" disabled>Continuar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>`;
+    if(step>0) html += `<button class="btn btn-ghost" id="backBtn">Voltar</button>`;
+    html += `</div>
+    <div class="alert info" id="alert"><span id="alertMsg"></span></div>`;
+  }
+
+  else if(s.type === 'final'){
+    const itens = steps.slice(0,5).map(st=>{
+      const v = respostas[st.label] || '—';
+      return `<div class="row"><span>${escapeHtml(st.label)}</span><span>${escapeHtml(v)}</span></div>`;
+    }).join('');
+    html += `<div class="summary">${itens}
+      <div class="row"><span>${escapeHtml(steps[5].label)}</span><span>${escapeHtml(respostas[steps[5].label] || '—')}</span></div></div>
+    <div style="margin-top:26px">
+      <a class="btn btn-wa full" href="${WHATSAPP}" target="_blank" rel="noopener" id="waFinalBtn">Concluir com profissional no WhatsApp
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      </a>
+    </div>
+    <div class="final-note"><span class="pulse">Você está quase lá!</span> Esta é a última etapa para receber seu PIX.</div>
+    <div class="actions">`;
+    if(step>0) html += `<button class="btn btn-ghost" id="backBtn">Voltar</button>`;
+    html += `</div>
+    <div class="alert info" id="alert"><span id="alertMsg"></span></div>`;
+  }
+
+  card.innerHTML = html;
+  bind(s);
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function showAlert(msg, type){
+  const a = document.getElementById('alert');
+  if(!a) return;
+  a.className = 'alert show ' + (type || 'info');
+  document.getElementById('alertMsg').textContent = msg;
+}
+function clearAlert(){const a=document.getElementById('alert');if(a)a.className='alert';}
+
+function bind(s){
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+
+  if(backBtn) backBtn.addEventListener('click', ()=>{ step--; render(); });
+
+  if(s.type === 'years'){
+    const opts = document.querySelectorAll('#yearsOpts .opt');
+    const input = document.getElementById('yearsInput');
+    let chosen = null;
+    opts.forEach(o=>o.addEventListener('click', ()=>{
+      opts.forEach(x=>x.classList.remove('selected'));
+      o.classList.add('selected');
+      chosen = o.dataset.v;
+      input.value = '';
+      if(nextBtn) nextBtn.disabled = false;
+      clearAlert();
+    }));
+    input.addEventListener('input', ()=>{
+      opts.forEach(x=>x.classList.remove('selected'));
+      chosen = null;
+      if(nextBtn) nextBtn.disabled = input.value.trim().length === 0;
+      clearAlert();
+    });
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      const val = chosen || input.value.trim();
+      if(!val){ showAlert('Escolha ou digite quantos anos tem a conta.'); return; }
+      respostas[s.label] = val;
+      step++; render();
+    });
+  }
+
+  else if(s.type === 'choice'){
+    const opts = document.querySelectorAll('#choiceOpts .opt');
+    let chosen = null;
+    opts.forEach(o=>o.addEventListener('click', ()=>{
+      opts.forEach(x=>x.classList.remove('selected'));
+      o.classList.add('selected');
+      chosen = o.dataset.v;
+      if(nextBtn) nextBtn.disabled = false;
+      clearAlert();
+    }));
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      if(!chosen){ showAlert('Selecione uma opção para continuar.'); return; }
+      respostas[s.label] = chosen;
+      step++; render();
+    });
+  }
+
+  else if(s.type === 'channel'){
+    const opts = document.querySelectorAll('#channelOpts .opt');
+    const siteBox = document.getElementById('channelSite');
+    const waBox = document.getElementById('channelWa');
+    let chosen = null;
+    opts.forEach(o=>o.addEventListener('click', ()=>{
+      opts.forEach(x=>x.classList.remove('selected'));
+      o.classList.add('selected');
+      chosen = o.dataset.v;
+      clearAlert();
+      if(chosen === 'site'){ siteBox.style.display='block'; waBox.style.display='none'; }
+      else { siteBox.style.display='none'; waBox.style.display='block'; }
+    }));
+    const startAuto = document.getElementById('startAutoBtn');
+    if(startAuto) startAuto.addEventListener('click', ()=>{
+      if(!chosen){ showAlert('Escolha uma forma de atendimento.'); return; }
+      respostas[s.label] = 'Pelo site (automático)';
+      step++; render();
+    });
+    // WhatsApp link already in href; set resposta for record on click
+    const waLink = waBox.querySelector('a');
+    if(waLink) waLink.addEventListener('click', ()=>{
+      respostas[s.label] = 'Com profissional no WhatsApp';
+    });
+  }
+
+  else if(s.type === 'email'){
+    const input = document.getElementById('emailInput');
+    if(nextBtn) nextBtn.disabled = true;
+    input.addEventListener('input', ()=>{
+      const v = input.value.trim();
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && /@gmail\.com$/i.test(v);
+      if(nextBtn) nextBtn.disabled = !ok;
+      clearAlert();
+    });
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      const v = input.value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ showAlert('Digite um e-mail válido.'); return; }
+      if(!/@gmail\.com$/i.test(v)){ showAlert('Informe um endereço @gmail.com.'); return; }
+      respostas[s.label] = v;
+      step++; render();
+    });
+  }
+
+  else if(s.type === 'final'){
+    const waBtn = document.getElementById('waFinalBtn');
+    if(waBtn) waBtn.addEventListener('click', async ()=>{
+      respostas[s.label] = 'Encaminhado ao WhatsApp';
+      showAlert('Enviando avaliação...', 'info');
+      await enviar();
+    });
+  }
+}
+
+async function enviar(){
+  const dados = {
+    evento: "avaliacao_gmail_store",
+    origem: "avaliacao_html",
+    navegador: navigator.userAgent,
+    idioma: navigator.language,
+    data: new Date().toISOString(),
+    respostas: respostas
+  };
+  try{
+    const resp = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados)
+    });
+    showAlert("Avaliação enviada! Status: " + resp.status + ". Agora conclua no WhatsApp para receber seu PIX.", "ok");
+  }catch(erro){
+    showAlert("Não foi possível enviar agora: " + erro.message + ". Siga mesmo assim pelo WhatsApp para concluir.", "err");
+  }
+}
+
+render();
+
+/* Starfield */
+const canvas=document.getElementById('stars');
+const ctx=canvas.getContext('2d');
+let stars=[],w,h;
+function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;stars=Array.from({length:Math.min(110,Math.floor(w*h/9000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+0.3,t:Math.random()*Math.PI*2}));}
+resize();addEventListener('resize',resize);
+function loop(){
+  ctx.clearRect(0,0,w,h);
+  for(const s of stars){
+    s.t+=0.02;
+    const a=0.4+Math.sin(s.t)*0.4;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,229,255,'+a.toFixed(2)+')';
+    ctx.shadowColor='rgba(0,229,255,.8)';ctx.shadowBlur=6;ctx.fill();
+  }
+  ctx.shadowBlur=0;requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

